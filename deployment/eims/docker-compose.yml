@@ -1,0 +1,57 @@
+services:
+
+  database:
+    image: mysql:8.0
+    container_name: eims-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: eims
+      MYSQL_USER: ktms
+      MYSQL_PASSWORD: Ktms@2024
+    ports:
+      - "3306:3306"
+    volumes:
+      - eims_db_data:/var/lib/mysql
+    networks:
+      - eims-net
+
+  backend:
+    image: registry.kra.go.ke/eims/eims-backend:latest
+    container_name: eims-backend
+    restart: always
+    ports:
+      - "8080:8441"
+    depends_on:
+      - database
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://database:3306/eims
+      SPRING_DATASOURCE_USERNAME: ktms
+      SPRING_DATASOURCE_PASSWORD: Ktms@2024
+    volumes:
+      - ./config/application.yml:/app/config/application.yml:ro
+      - ./logs:/app/logs
+      - ./uploads:/app/uploads
+    networks:
+      - eims-net
+
+  frontend:
+    image: registry.kra.go.ke/eims/eims-client:latest
+    container_name: eims-frontend
+    restart: always
+    ports:
+      - "3000:80"
+    environment:
+      API_URL: "http://backend:8441"
+    depends_on:
+      - backend
+    volumes:
+      - ./config/env.js:/usr/share/nginx/html/assets/config.js:ro
+    networks:
+      - eims-net
+
+volumes:
+  eims_db_data:
+
+networks:
+  eims-net:

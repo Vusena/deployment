@@ -1,0 +1,145 @@
+server:
+  port: 8441
+  error:
+    include-message: always
+    include-binding-errors: always
+    #include-stacktrace: on_trace_param
+    include-exception: false
+
+logging:
+  level:
+    root: DEBUG
+    appender-ref:
+      ref: DEBUG
+    go:
+      ke:
+        kra:
+          eims: DEBUG
+    org:
+      springframework: DEBUG
+      hibernate:
+        SQL: DEBUG
+        type: TRACE
+        stat: DEBUG
+  threshold:
+    console: TRACE
+    file: INFO
+  file:
+    name: /opt/eims/logs/eims.log
+    path: /opt/eims/logs/eims.log
+  #pattern:
+    #console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    #file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%"
+
+spring:
+  output.ansi.enabled: DETECT
+  datasource:
+    url: jdbc:mysql://10.153.3.22:3306/eims?useUnicode=true&characterEncoding=utf8&useSSL=false&useLegacyDatetimeCode=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+    username: ktms
+    password: Ktms@2024
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:sql-scripts/data.sql
+      #continue-on-error: true
+
+  jpa:
+    defer-datasource-initialization: true
+    hibernate:
+      ddl-auto: update
+
+    properties:
+      org:
+        hibernate:
+          envers:
+            audit_table_suffix: _AUDIT
+            revision_field_name: REVISION_ID
+            revision_type_field_name: REVISION_TYPE
+            store_data_at_delete: true
+
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        properties:
+          format_sql: true
+          generate_statistics: true
+
+  h2:
+    console:
+      enabled: true
+
+  mvc:
+    problemdetails:
+      enabled: true
+    pathmatch:
+      matching-strategy: ant_path_matcher
+    dispatch-options-request: true
+
+  mail:
+    host: 10.150.11.10
+    username: crm-beta@kra.go.ke
+    password: Cb?123456
+    port: 25
+    properties:
+      mail:
+        smtp:
+          auth: false
+          ssl:
+            enable: false
+          timeout: 10000
+          connection-timeout: 10000
+          write-timeout: 10000
+
+  servlet:
+    multipart:
+      enabled: true
+      file-size-threshold: 2KB
+      max-file-size: 2MB
+      max-request-size: 2MB
+  ldap:
+    urls: ldap://10.180.1.118:389
+    base-domain: "DC=KRATEST2,DC=GOV"
+    username: "eimsserviceaccount"
+    password: "tE@&/W#1dhcsdj9364852AcBk"
+
+file:
+  upload-dir: uploads
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui
+    enabled: true
+  #enable-native-support: true
+
+application:
+  front-end-base-url: http://10.160.8.38:3000
+  allowed-origins: http://localhost:4200,http://10.153.3.22,http://10.153.1.201,http://10.160.8.38,http://10.160.8.38:3000
+  error-message: "Please contact EIMS administrator on extension 2825/2315 and/or email: eims@kra.go.ke"
+  scheduler:
+    cron: 0 59 11 * * * # Runs once at midnight (00:00)
+  send-email: false
+
+  jwt:
+    #issuer: go.ke.kra
+    expire-duration: 1800000
+    refresh-expire-duration: 864000000
+    secret-key: poVOK5a6I7sTMzY0PcnsEQ3XZyD4Fm7q4poNbaMYlEcBvHVsIMGrX4F1o7XEtDIU
+
+  isupport:
+    login-id: PDF
+    password: 1234567
+    #staff-details-url: https://erp01-prd.dc01.kra.go.ke:44300/sap/bc/srt/rfc/sap/zeimsapi_enhanced/400/zeimsapi_enhanced/zeimsapi_enhanced
+    #staff-details-url: http://erp01-qa.dc01.kra.go.ke:8000/sap/bc/srt/rfc/sap/zeimsapi_enhanced/300/service/binding
+    staff-details-url: http://erp01-dev.dc01.kra.go.ke:8000/sap/bc/srt/rfc/sap/zeimsapi_enhanced/210/service/binding
+    staff-supervisor-url: http://erp01-qa.dc01.kra.go.ke:8000/zstaffapp/staffapp
+    staff-checker: http://10.160.7.75:8280/imposter/v2/GetStaffFull
+    sap-client: 210
+
+  sms-username: kesrasms
+  sms-password: 10b6394f206c6ae28aab115479e413c2fbf97926e6a42c0c333969ff53932908
+  sms-url: http://10.153.1.64:8888/sms?action=sendmessage
+
+  iso-dept-code: 50015464

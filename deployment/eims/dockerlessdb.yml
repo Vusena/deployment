@@ -1,0 +1,37 @@
+services:
+
+  backend:
+    image: registry.kra.go.ke/eims/eims-backend:latest
+    container_name: eims-backend
+    restart: always
+    ports:
+      - "8080:8441"
+    environment:
+      # Replace 'EXTERNAL_DB_HOST' with the actual database host they provide
+      SPRING_DATASOURCE_URL: jdbc:mysql://EXTERNAL_DB_HOST:3306/eims
+      SPRING_DATASOURCE_USERNAME: ktms
+      SPRING_DATASOURCE_PASSWORD: Ktms@2024
+    volumes:
+      - ./config/application.yml:/app/config/application.yml:ro
+      - ./logs:/app/logs
+      - ./uploads:/app/uploads
+    networks:
+      - eims-net
+
+  frontend:
+    image: registry.kra.go.ke/eims/eims-client:latest
+    container_name: eims-frontend
+    restart: always
+    ports:
+      - "3000:80"
+    environment:
+      API_URL: "http://backend:8441"
+    depends_on:
+      - backend
+    volumes:
+      - ./config/env.js:/usr/share/nginx/html/assets/config.js:ro
+    networks:
+      - eims-net
+
+networks:
+  eims-net:

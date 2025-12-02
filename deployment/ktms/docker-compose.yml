@@ -1,0 +1,58 @@
+
+services:
+
+  database:
+    image: mysql:8.0
+    container_name: ktms-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: ktms
+      MYSQL_USER: ktms
+      MYSQL_PASSWORD: Ktms@2024
+    ports:
+      - "3307:3306"
+    volumes:
+      - ktms_db_data:/var/lib/mysql
+    networks:
+      - ktms-net
+
+  backend:
+    image: registry.kra.go.ke/kesra/ktms-backend:latest
+    container_name: ktms-backend
+    restart: always
+    ports:
+      - "8442:8442"
+    depends_on:
+      - database
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://database:3306/ktms
+      SPRING_DATASOURCE_USERNAME: ktms
+      SPRING_DATASOURCE_PASSWORD: Ktms@2024
+    volumes:
+      - ./config/application.yml:/app/config/application.yml:ro
+      - ./logs:/opt/logs
+      - ./uploads:/app/uploads
+    networks:
+      - ktms-net
+
+  frontend:
+    image: registry.kra.go.ke/kesra/ktms-frontend:latest
+    container_name: ktms-frontend
+    restart: always
+    ports:
+      - "4000:80"
+    environment:
+      API_URL: "http://backend:8442"
+    depends_on:
+      - backend
+    volumes:
+      - ./config/env.js:/usr/share/nginx/html/env.js:ro
+    networks:
+      - ktms-net
+
+volumes:
+  ktms_db_data:
+
+networks:
+  ktms-net:
